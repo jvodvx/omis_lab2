@@ -1,8 +1,10 @@
 """Модель данных (диаграмма A.1: Модуль «Модель :: Данные»)."""
 
+from abc import ABC
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
+import hashlib
 from typing import Optional
 
 
@@ -40,7 +42,7 @@ class StatusPriglasheniya(Enum):
 
 @dataclass
 class Polzovatel:
-    """Класс данных Пользователь (A.1)."""
+    """Класс Пользователь (A.1)."""
 
     id_polzovatelya: str
     fio: str
@@ -51,14 +53,12 @@ class Polzovatel:
 
     def proverit_parol(self, parol: str) -> bool:
         """Проверка пароля (метод присутствует на диаграмме A.1)."""
-        import hashlib
-
         return self.khesh_parolya == hashlib.sha256(parol.encode("utf-8")).hexdigest()
 
 
 @dataclass
 class Dokument:
-    """Класс данных Документ (A.1)."""
+    """Класс Документ (A.1)."""
 
     id_dokumenta: str
     nazvanie: str
@@ -69,7 +69,7 @@ class Dokument:
 
 @dataclass
 class PravoDostupa:
-    """Класс данных ПравоДоступа (A.1)."""
+    """Класс ПравоДоступа (A.1)."""
 
     id_prava: str
     rol: Rol
@@ -78,15 +78,15 @@ class PravoDostupa:
 
 
 @dataclass
-class IzmenenieDokumenta:
-    """Класс данных ИзменениеДокумента (A.1)."""
+class IzmenenieDokumenta(ABC):
+    """Абстрактный класс ИзменениеДокумента (A.1, п. 7.1)."""
 
     data_izmeneniya: datetime = field(default_factory=datetime.now)
 
 
 @dataclass
 class IzmenenieTeksta(IzmenenieDokumenta):
-    """Класс данных ИзменениеТекста (A.1), наследуется от ИзменениеДокумента."""
+    """Класс ИзменениеТекста (A.1), наследуется от ИзменениеДокумента."""
 
     pozitsiya: int = 0
     vstavlennyy_tekst: str = ""
@@ -95,7 +95,7 @@ class IzmenenieTeksta(IzmenenieDokumenta):
 
 @dataclass
 class Versiya:
-    """Класс данных Версия (A.1)."""
+    """Класс Версия (A.1)."""
 
     id_versii: str
     nomer: int
@@ -107,7 +107,7 @@ class Versiya:
 
 @dataclass
 class Fragment:
-    """Класс данных Фрагмент (A.1)."""
+    """Класс Фрагмент (A.1)."""
 
     nachalo: int
     konets: int
@@ -115,7 +115,7 @@ class Fragment:
 
 @dataclass
 class Kommentariy:
-    """Класс данных Комментарий (A.1)."""
+    """Класс Комментарий (A.1)."""
 
     id_kommentariya: str
     tekst: str
@@ -128,7 +128,7 @@ class Kommentariy:
 
 @dataclass
 class Priglashenie:
-    """Класс данных Приглашение (A.1)."""
+    """Класс Приглашение (A.1)."""
 
     id_priglasheniya: str
     email: str
@@ -141,7 +141,7 @@ class Priglashenie:
 
 @dataclass
 class Uvedomlenie:
-    """Класс данных Уведомление (A.1)."""
+    """Класс Уведомление (A.1, п. 7.1)."""
 
     id_uvedomleniya: str
     tip: TipUvedomleniya
@@ -149,13 +149,14 @@ class Uvedomlenie:
     prochitano: bool
     data_sozdaniya: datetime
     poluchatel: Polzovatel
+    dokument: Optional[Dokument] = None
     priglashenie: Optional[Priglashenie] = None
     kommentariy: Optional[Kommentariy] = None
 
 
 @dataclass
 class RezultatOtkrytiya:
-    """Класс данных РезультатОткрытия (A.1)."""
+    """Класс РезультатОткрытия (A.1)."""
 
     dostup_razreshen: bool
     rol: Optional[Rol] = None
@@ -166,7 +167,7 @@ class RezultatOtkrytiya:
 
 @dataclass
 class RezultatPravki:
-    """Класс данных РезультатПравки (A.1)."""
+    """Класс РезультатПравки (A.1)."""
 
     prinyata: bool
     soobshchenie_ob_otkaze: str = ""

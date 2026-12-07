@@ -1,6 +1,6 @@
 """Контейнер внедрения зависимостей (<<injector>> КонтейнерЗависимостей, диаграмма A.4)."""
 
-from ..controllers import (
+from ..controller.controllers import (
     KontrollerDostupa,
     KontrollerIstorii,
     KontrollerKommentariev,
@@ -8,7 +8,7 @@ from ..controllers import (
     KontrollerUvedomleniy,
     RedaktorDokumentov,
 )
-from ..model.storage import (
+from ..domain.storage import (
     IKhranilishcheDokumentov,
     IKhranilishcheIstorii,
     IKhranilishcheKommentariev,

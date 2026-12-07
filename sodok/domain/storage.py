@@ -371,7 +371,7 @@ def zapolnit_demo_dannymi(
         "1. Цели этапа\n"
         "На первом этапе команда подготовила прототип платформы и провела тестирование с пользователями. "
         "Основное внимание уделялось скорости работы редактора.\n\n"
-        "Сроки второго этапа предлагается сократить до трёх недель, так как часть задач уже выполнена.\n\n"
+        "Сроки второго этапа предлагается сократить до трёх недель, так как часть задач уже выполнена в рамках первого.\n\n"
         "2. Результаты\n"
         "Время отклика при совместном редактировании снизилось на 35%. "
         "Пользователи отметили удобство комментариев."
@@ -380,14 +380,14 @@ def zapolnit_demo_dannymi(
         "doc-1",
         "Отчёт по проекту «Альфа»",
         alpha_text,
-        now - timedelta(days=5),
+        now - timedelta(minutes=5),
         anna,
     )
     doc_tz = Dokument(
         "doc-2",
         "Техническое задание v2",
         "Архитектура веб-платформы совместного редактирования документов в реальном времени.",
-        now - timedelta(days=3),
+        now - timedelta(hours=1),
         petr,
     )
     doc_article = Dokument(
@@ -401,14 +401,14 @@ def zapolnit_demo_dannymi(
         "doc-4",
         "Протокол встречи 12.11",
         "Повестка: согласование ролевой модели (ВЛАДЕЛЕЦ, РЕДАКТОР, КОММЕНТАТОР, ЧИТАТЕЛЬ).",
-        now - timedelta(days=7),
+        now - timedelta(days=2),
         elena,
     )
     doc_reglament = Dokument(
         "doc-5",
         "Регламент отдела",
         "Правила ревью документации и утверждения версий перед публикацией.",
-        now - timedelta(days=10),
+        now - timedelta(days=4),
         darya,
     )
     doc_budget = Dokument(
@@ -422,7 +422,7 @@ def zapolnit_demo_dannymi(
         "doc-7",
         "План релиза 3.0",
         "Дорожная карта выпуска версии 3.0: офлайн-режим, проверка стиля, таблицы.",
-        now - timedelta(hours=8),
+        now - timedelta(hours=2),
         petr,
     )
     doc_research = Dokument(
@@ -474,19 +474,22 @@ def zapolnit_demo_dannymi(
     for a in acls:
         prava.zapisat_pravo(a)
 
-    # Версии для doc_alpha (соответствуют макету 10.6)
-    alpha_v11 = alpha_text.replace(
-        "Сроки второго этапа предлагается сократить до трёх недель, так как часть задач уже выполнена.",
-        "Сроки второго этапа остаются прежними — шесть недель.",
+    # Версии для doc_alpha (соответствуют макету 10.6, Рисунок 23)
+    alpha_v11 = (
+        "1. Цели этапа\n"
+        "На первом этапе команда подготовила прототип платформы и провела тестирование с пользователями.\n\n"
+        "Сроки второго этапа остаются прежними — шесть недель.\n\n"
+        "Время отклика при совместном редактировании снизилось на 35%."
     )
     alpha_v12 = (
         "1. Цели этапа\n"
         "На первом этапе команда подготовила прототип платформы и провела тестирование с пользователями.\n\n"
         "Сроки второго этапа предлагается сократить до трёх недель, так как часть задач уже выполнена.\n\n"
-        "2. Результаты\n"
         "Время отклика при совместном редактировании снизилось на 35%."
     )
     for num, author, dt, text in [
+        (9, anna, now - timedelta(days=5), "На первом этапе команда подготовила прототип платформы."),
+        (10, petr, now - timedelta(days=4), alpha_v11),
         (11, anna, now - timedelta(days=1, hours=2), alpha_v11),
         (12, darya, now - timedelta(days=1), alpha_v12),
         (13, petr, now - timedelta(hours=3), alpha_text),
@@ -499,14 +502,14 @@ def zapolnit_demo_dannymi(
         Versiya("v-tz-1", 1, doc_tz.soderzhimoe, now - timedelta(hours=1), doc_tz, petr)
     )
 
-    # Комментарии для doc_alpha (соответствуют макету 10.4)
+    # Комментарии для doc_alpha (соответствуют макету 10.4, Рисунок 21)
     c1 = Kommentariy(
         "c-1",
         "Три недели — слишком мало, предлагаю четыре.",
         now - timedelta(minutes=25),
         doc_alpha,
         petr,
-        Fragment(168, 224),
+        Fragment(120, 175),
     )
     c2 = Kommentariy(
         "c-2",
@@ -514,7 +517,7 @@ def zapolnit_demo_dannymi(
         now - timedelta(minutes=20),
         doc_alpha,
         anna,
-        Fragment(168, 224),
+        Fragment(120, 175),
         roditel=c1,
     )
     c3 = Kommentariy(
@@ -523,7 +526,7 @@ def zapolnit_demo_dannymi(
         now - timedelta(days=1),
         doc_alpha,
         darya,
-        Fragment(260, 320),
+        Fragment(215, 290),
     )
     for c in (c1, c2, c3):
         kommentarii.zapisat_kommentariy(c)
@@ -577,7 +580,7 @@ def zapolnit_demo_dannymi(
     for inv in (inv1, inv2, inv3, inv4, inv5):
         priglasheniya.zapisat_priglashenie(inv)
 
-    # Уведомления для Анны (соответствуют макету 10.8)
+    # Уведомления для Анны (соответствуют макету 10.8, Рисунок 25)
     n1 = Uvedomlenie(
         "n-1",
         TipUvedomleniya.NOVYY_KOMMENTARIY,
@@ -585,6 +588,7 @@ def zapolnit_demo_dannymi(
         False,
         now - timedelta(minutes=10),
         anna,
+        dokument=doc_alpha,
         kommentariy=c1,
     )
     n2 = Uvedomlenie(
@@ -594,6 +598,7 @@ def zapolnit_demo_dannymi(
         False,
         now - timedelta(minutes=35),
         anna,
+        dokument=doc_alpha,
     )
     n3 = Uvedomlenie(
         "n-3",
@@ -602,6 +607,7 @@ def zapolnit_demo_dannymi(
         False,
         now - timedelta(minutes=45),
         anna,
+        dokument=doc_release,
         priglashenie=inv1,
     )
     n4 = Uvedomlenie(
@@ -611,6 +617,7 @@ def zapolnit_demo_dannymi(
         True,
         now - timedelta(days=1),
         anna,
+        dokument=doc_protocol,
     )
     for n in (n1, n2, n3, n4):
         uvedomleniya.zapisat_uvedomlenie(n)

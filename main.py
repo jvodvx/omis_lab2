@@ -2,7 +2,7 @@
 
 import sys
 
-from sodok.infrastructure.injector import KonteynerZavisimostey
+from sodok.infra.injector import KonteynerZavisimostey
 
 
 class Prilozhenie:

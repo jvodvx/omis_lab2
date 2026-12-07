@@ -5,8 +5,7 @@ import hashlib
 from typing import Optional
 import uuid
 
-from .infrastructure.mail import IOtpravitelPisem
-from .model.data import (
+from ..domain.data import (
     Dokument,
     Fragment,
     IzmenenieDokumenta,
@@ -24,7 +23,7 @@ from .model.data import (
     Uvedomlenie,
     Versiya,
 )
-from .model.storage import (
+from ..domain.storage import (
     IKhranilishcheDokumentov,
     IKhranilishcheIstorii,
     IKhranilishcheKommentariev,
@@ -33,7 +32,8 @@ from .model.storage import (
     IKhranilishchePriglasheniy,
     IKhranilishcheUvedomleniy,
 )
-from .ui.interfaces import IPoluchatelUvedomleniy
+from ..infra.mail import IOtpravitelPisem
+from ..ui.interfaces import IPoluchatelUvedomleniy
 
 
 class KontrollerIstorii:
@@ -139,6 +139,7 @@ class KontrollerUvedomleniy:
                 prochitano=False,
                 data_sozdaniya=datetime.now(),
                 poluchatel=uchastnik,
+                dokument=dokument,
             )
             self._sozdat_i_dostavit(uvedomlenie)
 
@@ -159,6 +160,7 @@ class KontrollerUvedomleniy:
                 prochitano=False,
                 data_sozdaniya=datetime.now(),
                 poluchatel=uchastnik,
+                dokument=dokument,
                 kommentariy=kommentariy,
             )
             self._sozdat_i_dostavit(uvedomlenie)
@@ -217,10 +219,18 @@ class KontrollerDostupa:
         otpravitel: Polzovatel,
         email: str,
         rol: Rol,
-    ) -> Priglashenie:
+    ) -> Optional[Priglashenie]:
+        clean_email = email.strip().lower()
+        # п. 10.5: если адрес уже принадлежит участнику, изменить его роль
+        for uchastnik in self.poluchit_uchastnikov(dokument):
+            if uchastnik.email.strip().lower() == clean_email:
+                if self.proverit_dostup(uchastnik, dokument) != Rol.VLADELETS:
+                    self.izmenit_rol(dokument, otpravitel, uchastnik, rol)
+                return None
+
         priglashenie = Priglashenie(
             id_priglasheniya=f"inv-{uuid.uuid4().hex[:8]}",
-            email=email.strip().lower(),
+            email=clean_email,
             rol=rol,
             status=StatusPriglasheniya.OZHIDAET,
             data_sozdaniya=datetime.now(),
@@ -297,9 +307,9 @@ class KontrollerUchetnykhZapisey:
 
     def zaregistrirovat(self, email: str, fio: str, parol: str) -> Polzovatel:
         clean_email = email.strip().lower()
-        if not clean_email or not fio.strip() or len(parol) < 4:
+        if not clean_email or not fio.strip() or len(parol) < 8:
             raise ValueError(
-                "Заполните ФИО, email и пароль (не менее 4 символов)."
+                "Заполните ФИО, email и пароль (не менее 8 символов)."
             )
         if self._khranilishche.nayti_po_email(clean_email) is not None:
             raise ValueError("Пользователь с таким email уже зарегистрирован.")
@@ -385,7 +395,7 @@ class RedaktorDokumentov:
         self._khranilishche.sokhranit_dokument(dokument)
         self._dostup.naznachit_avtora(dokument, avtor)
         self._istoriya.zafiksirovat_versiyu(
-            dokument, IzmenenieDokumenta(now), avtor
+            dokument, IzmenenieTeksta(data_izmeneniya=now), avtor
         )
         return dokument
 

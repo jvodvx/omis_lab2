@@ -11,7 +11,7 @@ class IOtpravitelPisem(ABC):
 
 
 class SMTPOtpravitel(IOtpravitelPisem):
-    """Учебная заглушка SMTPОтправитель: выводит письмо в консоль (раздел 12)."""
+    """Учебная заглушка SMTPОтправитель: выводит письмо в консоль (раздел 11.3)."""
 
     def otpravit(self, email: str, tema: str, tekst: str) -> None:
         print(f"[SMTP] Кому: {email} | Тема: {tema} | Текст: {tekst}")
